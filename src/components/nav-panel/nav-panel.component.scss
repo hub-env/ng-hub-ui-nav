@@ -58,6 +58,17 @@
 	border-inline-end: var(--hub-nav-panel-border-width, 1px) solid var(--hub-nav-panel-header-border-color);
 }
 
+/* A projected header sizes to what it holds, and one left empty by its template takes no room. */
+.hub-nav-panel__header--custom {
+	justify-content: center;
+	height: auto;
+	padding-block: var(--hub-nav-panel-header-padding-x);
+}
+
+.hub-nav-panel__header--custom:empty {
+	display: none;
+}
+
 /* In RTL, keep header at logical right side for horizontal layout. */
 :host-context(.hub-nav--horizontal):host-context([dir='rtl']) .hub-nav-panel__header {
 	order: 2;

@@ -99,6 +99,14 @@ export interface HubNavConfig {
 	panelWidth: string;
 
 	/**
+	 * Whether pressing the entry whose panel is already open closes that panel.
+	 * `false` keeps it open, for sections whose panel is part of the page; Escape
+	 * inside the panel still closes it.
+	 * @default true
+	 */
+	panelCloseOnReclick?: boolean;
+
+	/**
 	 * Rendering strategy for dropdown and flyout menus outside panel mode.
 	 * - `inline`: Render submenus inside the nav DOM tree.
 	 * - `overlay`: Render submenus in a body-level overlay to avoid clipping.

@@ -4,6 +4,8 @@ import { HUB_NAV_DEFAULT_LABELS } from '../../models/nav-labels.model';
 import { HubNavDropdownRenderMode } from '../../models/nav-config.model';
 import { HubNavItem } from '../../models/nav-item.model';
 import { HubNavPanelState } from '../../models/nav-panel-state.model';
+import { HubNavPanelHeaderContext } from '../../models/nav-template-context.model';
+import { NgTemplateOutlet } from '@angular/common';
 import { HubNavItemListComponent } from '../nav-item-list/nav-item-list.component';
 
 /**
@@ -20,7 +22,7 @@ import { HubNavItemListComponent } from '../nav-item-list/nav-item-list.componen
 @Component({
 	selector: 'hub-nav-panel',
 	standalone: true,
-	imports: [HubNavItemListComponent],
+	imports: [HubNavItemListComponent, NgTemplateOutlet],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: {
 		class: 'hub-nav-panel',
@@ -44,6 +46,12 @@ export class HubNavPanelComponent {
 
 	/** Whether this is the outermost visible panel in a vertical panel stack. */
 	readonly isLast = input<boolean>(false);
+
+	/** Header template projected into the nav; replaces the title and shows even where `showHeader` is off. */
+	readonly headerTemplate = input<TemplateRef<HubNavPanelHeaderContext> | null>(null);
+
+	/** What the header template is told about this panel. */
+	readonly headerContext = input<HubNavPanelHeaderContext | null>(null);
 
 	/** Optional custom template for rendering item content. */
 	readonly itemTemplate = input<TemplateRef<unknown> | null>(null);

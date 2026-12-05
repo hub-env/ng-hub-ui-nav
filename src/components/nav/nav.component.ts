@@ -29,6 +29,7 @@ import { HubNavConfigService } from '../../services/nav-config.service';
 import { HubNavStateService } from '../../services/nav-state.service';
 import { HubNavStartDirective } from '../../directives/nav-start.directive';
 import { HubNavEndDirective } from '../../directives/nav-end.directive';
+import { HubNavPanelHeaderDirective } from '../../directives/nav-panel-header.directive';
 import { HubNavItemTemplateDirective } from '../../directives/nav-item-template.directive';
 import { HubNavItemIconDirective } from '../../directives/nav-item-icon.directive';
 import { HubNavItemIconContext } from '../../models/nav-template-context.model';
@@ -179,6 +180,12 @@ export class HubNavComponent implements OnInit, OnDestroy {
 
 	/** Icon template projected via `hubNavItemIcon` directive. */
 	private readonly iconTemplateDirective = contentChild(HubNavItemIconDirective);
+
+	/** Panel header template projected via `hubNavPanelHeader` directive. */
+	private readonly panelHeaderDirective = contentChild(HubNavPanelHeaderDirective);
+
+	/** Resolved panel header template. */
+	readonly panelHeaderTemplate = computed(() => this.panelHeaderDirective()?.template ?? null);
 
 	/** Resolved start slot template (from directive content projection). */
 	readonly startTemplate = computed(() => this.startDirective()?.template ?? null);
@@ -619,9 +626,15 @@ export class HubNavComponent implements OnInit, OnDestroy {
 	 * @param item - The item whose children should be displayed in a panel.
 	 */
 	onPanelOpen(item: HubNavItem): void {
-		const stackBefore = this.state.panelStack().length;
+		const previous = this.state.panelStack();
+		const stackBefore = previous.length;
 		this.state.openPanel(item, this.items());
 		const stackAfter = this.state.panelStack().length;
+
+		// Pressed again with `panelCloseOnReclick` off: nothing changed, so nothing to announce.
+		if (this.state.panelStack() === previous) {
+			return;
+		}
 
 		const panelIndex = stackAfter - 1;
 		const action = stackAfter > stackBefore ? 'open' : 'drill-down';
@@ -934,6 +947,7 @@ export class HubNavComponent implements OnInit, OnDestroy {
 			panelMaxVisible: config.panelMaxVisible,
 			sidebarSide: config.sidebarSide,
 			panelWidth: config.panelWidth,
+			panelCloseOnReclick: config.panelCloseOnReclick,
 			labels: config.labels ?? null
 		});
 	}

@@ -18,6 +18,7 @@ export * from './services/nav-state.service';
 export * from './directives/nav-end.directive';
 export * from './directives/nav-item-icon.directive';
 export * from './directives/nav-item-template.directive';
+export * from './directives/nav-panel-header.directive';
 export * from './directives/nav-scroll-spy-section.directive';
 export * from './directives/nav-scroll-spy.directive';
 export * from './directives/nav-start.directive';

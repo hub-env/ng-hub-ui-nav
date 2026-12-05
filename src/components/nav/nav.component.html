@@ -60,6 +60,7 @@
 			<div class="hub-nav__horizontal-panel-row">
 				<hub-nav-panel-container
 					[panels]="state.panelStack()"
+					[headerTemplate]="panelHeaderTemplate()"
 					[sidebarSide]="sidebarSide()"
 					[panelWidth]="panelWidth()"
 					[hideFirstPanelHeader]="true"
@@ -124,6 +125,7 @@
 			@if (hasPanels()) {
 				<hub-nav-panel-container
 					[panels]="state.panelStack()"
+					[headerTemplate]="panelHeaderTemplate()"
 					[sidebarSide]="sidebarSide()"
 					[panelWidth]="panelWidth()"
 					[hideFirstPanelHeader]="true"

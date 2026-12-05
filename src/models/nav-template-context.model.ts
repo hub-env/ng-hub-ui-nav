@@ -77,3 +77,17 @@ export interface HubNavEndTemplateContext {
 	 */
 	rail?: boolean;
 }
+
+/**
+ * Template context provided to the `hubNavPanelHeader` directive.
+ */
+export interface HubNavPanelHeaderContext {
+	/** The entry whose children the panel is showing. */
+	$implicit: HubNavItem;
+
+	/** Menu level of those children: 1 for the panel of a root entry, 2 for the one below it. */
+	level: number;
+
+	/** Entries above `$implicit`, root first; empty when `$implicit` is a root entry. */
+	ancestors: HubNavItem[];
+}

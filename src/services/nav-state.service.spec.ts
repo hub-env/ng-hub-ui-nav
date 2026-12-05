@@ -230,6 +230,14 @@ describe('HubNavStateService', () => {
 			expect(service.panelCount()).toBe(0);
 		});
 
+		it('keeps the panel open on a second press when panelCloseOnReclick is false', () => {
+			service.setConfig({ ...service.config(), panelCloseOnReclick: false });
+			service.openPanel(parentItem);
+			const stack = service.panelStack();
+			service.openPanel(parentItem);
+			expect(service.panelStack()).toBe(stack);
+		});
+
 		it('should drill down when max panels reached', () => {
 			service.setConfig({
 				...service.config(),

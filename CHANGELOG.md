@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [22.20.0] - 2026-12-05
+
+### Added
+
+- **Side panels take a header of your own.** A `hubNavPanelHeader` template projected into `hub-nav` draws the top of every desktop side panel in place of the built-in title, and it also shows on the first panel, which had no header at all. One template serves every panel: its context carries the entry that owns the panel, its `level` (1 for the panel of a root entry) and its `ancestors`, root first, so a host can vary the header by level or by branch with plain template conditions. The back and close buttons stay where the panel needs them, and a header the template leaves empty takes no room. The mobile accordion has no panels and is unaffected.
+- **A panel can stay open when its entry is pressed again.** `config.panelCloseOnReclick` (default `true`, the current behaviour) set to `false` keeps the panel open on a second press, for sections whose panel is part of the page. Escape inside the panel still closes it, and the press that changes nothing emits no `panelChange`.
+
 ## [22.19.0] - 2026-11-24
 
 ### Changed

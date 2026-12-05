@@ -1,4 +1,18 @@
-@if (showHeader()) {
+@if (headerTemplate(); as template) {
+	<div class="hub-nav-panel__header hub-nav-panel__header--custom">
+		@if (panel().isDrillDown) {
+			<button type="button" class="hub-nav-panel__back" [attr.aria-label]="backLabel()" (click)="onBackClick()">
+				<span aria-hidden="true">&#8592;</span>
+			</button>
+		}
+		<ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="headerContext()" />
+		@if (showHeader()) {
+			<button type="button" class="hub-nav-panel__close" [attr.aria-label]="closeLabel()" (click)="onCloseClick()">
+				<span aria-hidden="true">&times;</span>
+			</button>
+		}
+	</div>
+} @else if (showHeader()) {
 	<div class="hub-nav-panel__header">
 		@if (panel().isDrillDown) {
 			<button type="button" class="hub-nav-panel__back" [attr.aria-label]="backLabel()" (click)="onBackClick()">

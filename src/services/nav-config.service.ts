@@ -17,6 +17,7 @@ const DEFAULT_NAV_CONFIG: HubNavConfig = {
 	panelMaxVisible: 3,
 	sidebarSide: 'left',
 	panelWidth: '16rem',
+	panelCloseOnReclick: true,
 	dropdownRenderMode: 'inline',
 	railToggle: true,
 	activeIndicator: false,

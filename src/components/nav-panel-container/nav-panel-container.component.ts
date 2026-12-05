@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy, input, output, TemplateRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, input, output, TemplateRef } from '@angular/core';
+import { HubNavPanelHeaderContext } from '../../models/nav-template-context.model';
 import { HubNavItem } from '../../models/nav-item.model';
 import { HubNavDropdownRenderMode, HubNavSidebarSide } from '../../models/nav-config.model';
 import { HubNavPanelState } from '../../models/nav-panel-state.model';
@@ -35,6 +36,24 @@ export class HubNavPanelContainerComponent {
 
 	/** Optional custom template for rendering item content. */
 	readonly itemTemplate = input<TemplateRef<unknown> | null>(null);
+
+	/** Header template projected into the nav, shared by every panel. */
+	readonly headerTemplate = input<TemplateRef<HubNavPanelHeaderContext> | null>(null);
+
+	/**
+	 * One header context per panel. A panel's ancestors are the parents of the panels before
+	 * it plus the levels it drilled through, so both ways of going deeper count the same.
+	 */
+	readonly headerContexts = computed<HubNavPanelHeaderContext[]>(() => {
+		const above: HubNavItem[] = [];
+
+		return this.panels().map((panel) => {
+			above.push(...panel.history.map((entry) => entry.parentItem));
+			const context = { $implicit: panel.parentItem, level: above.length + 1, ancestors: [...above] };
+			above.push(panel.parentItem);
+			return context;
+		});
+	});
 
 	/** Dropdown rendering mode forwarded to panel item lists. */
 	readonly dropdownRenderMode = input<HubNavDropdownRenderMode>('inline');

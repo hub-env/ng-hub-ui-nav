@@ -2,6 +2,8 @@
 	<hub-nav-panel
 		[panel]="panel"
 		[panelWidth]="panelWidth()"
+		[headerTemplate]="headerTemplate()"
+		[headerContext]="headerContexts()[index]"
 		[itemTemplate]="itemTemplate()"
 		[dropdownRenderMode]="dropdownRenderMode()"
 		[overlayOwnerClass]="overlayOwnerClass()"

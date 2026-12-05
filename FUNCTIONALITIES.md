@@ -2,7 +2,7 @@
 
 This table details the functionalities of the `ng-hub-ui-nav` library and indicates which ones are covered by interactive examples.
 
-The public surface is one root component, `hub-nav`, the child components it renders (`hub-nav-item`, `hub-nav-item-list`, `hub-nav-panel`, `hub-nav-panel-container`, `hub-nav-separator`), six directives, and the configuration and state services.
+The public surface is one root component, `hub-nav`, the child components it renders (`hub-nav-item`, `hub-nav-item-list`, `hub-nav-panel`, `hub-nav-panel-container`, `hub-nav-separator`), seven directives, and the configuration and state services.
 
 ## Component (`hub-nav`)
 
@@ -30,6 +30,7 @@ The public surface is one root component, `hub-nav`, the child components it ren
 |                       | Per-item `expandMode` override                                            |       ✅        |
 |                       | Sidebar side (`sidebarSide`)                                              |       ✅        |
 |                       | Panel width and max visible panels (`panelWidth` / `panelMaxVisible`)     |       ✅        |
+|                       | Panel stays open on a second press (`panelCloseOnReclick`)                |       ✅        |
 |                       | Sticky positioning (`position` / `stickyTop`)                             |       ✅        |
 |                       | Extra class on the inner `<nav>` (`navClass`)                             |       ❌        |
 | **Responsive**        | Collapse breakpoint (`collapseBreakpoint`)                                |       ✅        |
@@ -84,6 +85,7 @@ The public surface is one root component, `hub-nav`, the child components it ren
 |                | `hubNavEnd`                                                          |       ✅        |
 |                | `hubNavItemTemplate`                                                 |       ✅        |
 |                | `hubNavItemIcon`                                                     |       ❌        |
+|                | `hubNavPanelHeader`, with `level` and `ancestors` in its context     |       ✅        |
 | **Scroll spy** | `hubNavScrollSpy` container (`enabled`, `offset`, `sectionSelector`) |       ❌        |
 |                | `hubNavScrollSpySection` marker, bare or with an explicit id         |       ❌        |
 |                | `activeSectionChange` output                                         |       ❌        |

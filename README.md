@@ -8,7 +8,7 @@
 A flexible, accessible, and highly customizable navigation component for Angular 21+. It supports horizontal menus, vertical sidebars, mobile collapse modes, stacked drill-down panels, projected start/end slots, and scroll-spy integration.
 
 > [!IMPORTANT]
-> Version `22.19.0` targets Angular 22 and follows the signal-first architecture used across `ng-hub-ui`.
+> Version `22.20.0` targets Angular 22 and follows the signal-first architecture used across `ng-hub-ui`.
 
 ## Documentation and Live Examples
 
@@ -134,6 +134,19 @@ export class ExampleComponent {
 />
 ```
 
+### Panel Header
+
+```html
+<hub-nav [items]="items" [config]="{ orientation: 'vertical', verticalExpandMode: 'panel', panelCloseOnReclick: false }">
+	<ng-template hubNavPanelHeader let-item let-level="level">
+		@if (level === 1) {
+			<i [class]="item.icon"></i>
+			<strong>{{ item.label }}</strong>
+		}
+	</ng-template>
+</hub-nav>
+```
+
 ### Start and End Slots
 
 ```html
@@ -236,6 +249,7 @@ interface HubNavConfig {
 	panelMaxVisible: number;
 	sidebarSide: 'left' | 'right';
 	panelWidth: string;
+	panelCloseOnReclick?: boolean;
 	dropdownRenderMode: 'inline' | 'overlay';
 	railToggle?: boolean;
 	activeIndicator?: boolean;
@@ -252,6 +266,8 @@ interface HubNavConfig {
 `followReplacedUrls` (default `true`) decides how eagerly the nav follows a URL that was **replaced** rather than pushed — which is what a scroll spy does while the reader scrolls. `true` follows every report; a **number** follows only once the reports have been quiet for that many milliseconds, so the mark lands where the reader stopped instead of walking down the menu; `false` never follows, marking only where the reader chose to go. Deep links are unaffected either way.
 
 `outOfViewHint` (default `'off'`) docks a pill on the edge of the root list while the active entry is scrolled out of view, with the entry's icon, its name and an arrow pointing to it. Clicking it scrolls the list back to the entry and moves focus there. `'always'` shows it whenever the entry is out of view; `'hover'` only while the pointer or focus is inside the nav. It works on the vertical and horizontal desktop nav and in the rail, where it shows the glyph alone; submenus and the mobile panel are not tracked. Style it with the `--hub-nav-active-hint-*` tokens.
+
+`panelCloseOnReclick` (default `true`) closes a panel when its entry is pressed again. Set it to `false` when the panel is part of the page and should stay put; Escape inside the panel still closes it.
 
 `labels` overrides the built-in accessible strings (`toggleNavigation`, `closeNavigation`, `collapseNavigation`, `expandNavigation`, `goBack`, `closePanel`, `toggleSection`, `scrollToActive` — the last two support a `{label}` placeholder) per instance. Without an override, each label resolves from the shared `HUBUI.NAV.*` dictionary keys (`provideHubTranslationAdapter()` in `ng-hub-ui-utils`) and finally falls back to English.
 
@@ -325,6 +341,7 @@ marked on its exact route:
 - `hubNavEnd`: projects content into the end slot.
 - `hubNavItemTemplate`: overrides item rendering.
 - `hubNavItemIcon`: draws the glyph of every entry that declares an `icon`, leaving the rest of the item alone. Context: the entry as `$implicit`, plus `rail`.
+- `hubNavPanelHeader`: draws the header of every desktop side panel, replacing the built-in title and showing on the first panel too. Context: the entry that owns the panel as `$implicit`, `level` (1 for a root entry's panel) and `ancestors` (root first). Back and close buttons stay; a header left empty takes no room.
 - `hubNavScrollSpy`: tracks visible sections in a scroll container. Takes `enabled`, `offset`, `sectionSelector`, `nav`, `scrollContainer` and `clickSettleMs`; emits `activeSectionChange` and exposes `scrollTo(sectionId, behavior?)`.
 - `hubNavScrollSpySection`: marks a section as spy-trackable.
 

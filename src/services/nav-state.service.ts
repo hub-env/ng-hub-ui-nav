@@ -558,8 +558,11 @@ export class HubNavStateService {
 		// Check if this exact item already has a panel open
 		const existingIndex = currentStack.findIndex((p) => p.parentItem.id === parentItem.id);
 		if (existingIndex >= 0) {
-			// Panel for this item already exists — close it and all after it
-			this.closePanelsFromIndex(existingIndex);
+			// Panel for this item already exists — close it and all after it, unless the
+			// host keeps panels open on a second press.
+			if (this._config().panelCloseOnReclick !== false) {
+				this.closePanelsFromIndex(existingIndex);
+			}
 			return;
 		}
 
