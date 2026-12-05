@@ -33,7 +33,10 @@ export class HubNavPanelHeaderDirective {
 	 * @param _context - The candidate context.
 	 * @returns Always `true`; exists only for the template type-checker.
 	 */
-	static ngTemplateContextGuard(_directive: HubNavPanelHeaderDirective, _context: unknown): _context is HubNavPanelHeaderContext {
+	static ngTemplateContextGuard(
+		_directive: HubNavPanelHeaderDirective,
+		_context: unknown
+	): _context is HubNavPanelHeaderContext {
 		return true;
 	}
 }
