@@ -8,7 +8,7 @@
 Componente de navegación flexible, accesible y altamente personalizable para Angular 21+. Soporta menús horizontales, sidebars verticales, modos responsive para móvil, paneles apilados con drill-down, slots `start` y `end`, y soporte de scroll-spy.
 
 > [!IMPORTANT]
-> La versión `22.20.0` está orientada a Angular 22 y sigue la arquitectura basada en signals del ecosistema `ng-hub-ui`.
+> La versión `22.21.0` está orientada a Angular 22 y sigue la arquitectura basada en signals del ecosistema `ng-hub-ui`.
 
 ## Documentación y ejemplos en vivo
 
@@ -269,7 +269,7 @@ interface HubNavConfig {
 
 `panelCloseOnReclick` (por defecto `true`) cierra un panel cuando se vuelve a pulsar su entrada. Con `false` el panel se queda abierto, para las secciones en las que forma parte de la página; Escape dentro del panel sigue cerrándolo.
 
-`labels` sobrescribe por instancia las cadenas accesibles integradas (`toggleNavigation`, `closeNavigation`, `collapseNavigation`, `expandNavigation`, `goBack`, `closePanel`, `toggleSection`, `scrollToActive` — las dos últimas admiten el marcador `{label}`). Sin sobrescritura, cada etiqueta se resuelve desde las claves compartidas `HUBUI.NAV.*` (`provideHubTranslationAdapter()` de `ng-hub-ui-utils`) y finalmente cae al inglés.
+`labels` sobrescribe por instancia las cadenas accesibles integradas (`toggleNavigation`, `closeNavigation`, `collapseNavigation`, `expandNavigation`, `goBack`, `closePanel`, `toggleSection`, `scrollToActive`, `navigation`, `panelNavigation` — `toggleSection`, `scrollToActive` y `panelNavigation` admiten el marcador `{label}`). Sin sobrescritura, cada etiqueta se resuelve desde las claves compartidas `HUBUI.NAV.*` (`provideHubTranslationAdapter()` de `ng-hub-ui-utils`) y finalmente cae al inglés. `navigation` (por defecto `'Navigation'`) nombra el landmark `<nav>` salvo que `ariaLabel` tenga otro valor; `panelNavigation` (por defecto `'{label} navigation'`) nombra cada panel lateral.
 
 ### `HubNavItem`
 

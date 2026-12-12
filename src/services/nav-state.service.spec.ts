@@ -526,6 +526,34 @@ describe('HubNavStateService', () => {
 		});
 	});
 
+	describe('marking among siblings by the route matched below them', () => {
+		const income: HubNavItem = { id: 'income', label: 'Income', type: 'link', route: '/invoices' };
+		const settings: HubNavItem = {
+			id: 'settings',
+			label: 'Settings',
+			type: 'dropdown',
+			route: '/settings',
+			children: [{ id: 'series', label: 'Series', type: 'link', route: '/invoices/series' }]
+		};
+		const siblings = [income, settings];
+
+		it('marks the entry whose descendant matches more specifically, not the one with the longer own route', () => {
+			expect(service.isItemActiveAmongSiblings(settings, siblings, '/invoices/series')).toBe(true);
+			expect(service.isItemActiveAmongSiblings(income, siblings, '/invoices/series')).toBe(false);
+		});
+
+		it('still marks the shorter entry where the nested route does not match', () => {
+			expect(service.isItemActiveAmongSiblings(income, siblings, '/invoices/42')).toBe(true);
+			expect(service.isItemActiveAmongSiblings(settings, siblings, '/invoices/42')).toBe(false);
+		});
+
+		it('opens the trail of the entry holding the nested route', () => {
+			service.syncDropdownsWithRoute(siblings, '/invoices/series');
+
+			expect(service.isDropdownOpen('settings')).toBe(true);
+		});
+	});
+
 	describe('rail mode', () => {
 		const verticalConfig = () => {
 			service.setConfig({

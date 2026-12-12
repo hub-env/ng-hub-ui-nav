@@ -193,4 +193,30 @@ describe('HubNavPanelComponent', () => {
 		expect(back.getAttribute('aria-label')).toBe('Volver');
 		expect(close.getAttribute('aria-label')).toBe('Cerrar panel');
 	});
+
+	it('should use the configured panel landmark label', () => {
+		const state = TestBed.inject(HubNavStateService);
+		state.setConfig({ ...state.config(), labels: { panelNavigation: 'Navegación de {label}' } });
+		fixture.detectChanges();
+		expect(fixture.nativeElement.getAttribute('aria-label')).toBe('Navegación de Documentation');
+	});
+
+	it('should close the panel on Escape pressed on a link inside it', () => {
+		const spy = vi.fn();
+		component.closePanel.subscribe(spy);
+		const link = fixture.nativeElement.querySelector('.hub-nav-item__link') as HTMLElement;
+		link.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		expect(spy).toHaveBeenCalledWith('panel-1');
+	});
+
+	it('should only collapse the open dropdown on Escape, leaving the panel open', () => {
+		const spy = vi.fn();
+		component.closePanel.subscribe(spy);
+		const state = TestBed.inject(HubNavStateService);
+		state.openDropdown('docs');
+		const link = fixture.nativeElement.querySelector('.hub-nav-item__link') as HTMLElement;
+		link.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		expect(spy).not.toHaveBeenCalled();
+		expect(state.hasOpenDropdowns()).toBe(false);
+	});
 });

@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [22.21.0] - 2026-12-12
+
+### Fixed
+
+- **A section holding the nested route wins the mark over a sibling with a longer own route.** At `/invoices/series`, both "Income" (`/invoices`) and "Settings" (`/settings`, with a child at `/invoices/series`) stayed active and the Settings panel never opened. The tie-break between siblings compared each entry's own route; it now compares the longest route matched anywhere in each entry's subtree, so the entry whose descendant matches more specifically is the one marked.
+- **The out-of-view pill no longer covers entries pinned to an edge of the list.** An entry stuck to the foot (or head) of the root list with `position: sticky` sat under the pill and could not be clicked while the pill showed. The pill now docks above what is pinned.
+- **Escape closes a side panel while focus is on one of its links.** The key was swallowed by the item list, which only collapsed dropdowns. With no dropdown open it now reaches the panel, which closes and returns focus to the entry that opened it.
+
+### Added
+
+- **The `<nav>` landmark and the side panels take their accessible names from `labels`.** Two new labels, `navigation` (`'Navigation'`) and `panelNavigation` (`'{label} navigation'`), resolve like the others: instance override, then the shared `HUBUI.NAV.NAVIGATION` / `HUBUI.NAV.PANEL_NAVIGATION` dictionary keys, then English. An explicit `config.ariaLabel` still wins over `navigation`.
+
 ## [22.20.0] - 2026-12-05
 
 ### Added

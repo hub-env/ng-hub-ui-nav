@@ -34,6 +34,18 @@ export interface HubNavLabels {
 	 * The `{label}` placeholder is replaced with the active item's label.
 	 */
 	scrollToActive: string;
+
+	/**
+	 * Accessible label of the `<nav>` landmark. An explicit `HubNavConfig.ariaLabel`
+	 * still wins over it.
+	 */
+	navigation: string;
+
+	/**
+	 * Accessible label of a side panel's landmark. The `{label}` placeholder is
+	 * replaced with the label of the entry that owns the panel.
+	 */
+	panelNavigation: string;
 }
 
 /** English fallbacks applied when neither config nor dictionary provide a label. */
@@ -45,7 +57,9 @@ export const HUB_NAV_DEFAULT_LABELS: HubNavLabels = {
 	goBack: 'Go back',
 	closePanel: 'Close panel',
 	toggleSection: 'Toggle {label}',
-	scrollToActive: 'Scroll to {label}'
+	scrollToActive: 'Scroll to {label}',
+	navigation: 'Navigation',
+	panelNavigation: '{label} navigation'
 };
 
 /** Shared-dictionary key for each label, under the reserved `HUBUI` namespace. */
@@ -57,5 +71,7 @@ export const HUB_NAV_LABEL_KEYS: Record<keyof HubNavLabels, string> = {
 	goBack: 'HUBUI.NAV.GO_BACK',
 	closePanel: 'HUBUI.NAV.CLOSE_PANEL',
 	toggleSection: 'HUBUI.NAV.TOGGLE_SECTION',
-	scrollToActive: 'HUBUI.NAV.SCROLL_TO_ACTIVE'
+	scrollToActive: 'HUBUI.NAV.SCROLL_TO_ACTIVE',
+	navigation: 'HUBUI.NAV.NAVIGATION',
+	panelNavigation: 'HUBUI.NAV.PANEL_NAVIGATION'
 };

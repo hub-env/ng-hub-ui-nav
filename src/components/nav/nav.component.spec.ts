@@ -122,7 +122,13 @@ describe('HubNavComponent', () => {
 		});
 
 		it('should update aria label from config', () => {
-			componentRef.setInput('config', { ariaLabel: 'Main Navigation' });
+			componentRef.setInput('config', { labels: { navigation: 'Navegación' } });
+			fixture.detectChanges();
+			expect(component.ariaLabel()).toBe('Navegación');
+		});
+
+		it('should prefer an explicit ariaLabel over the labels', () => {
+			componentRef.setInput('config', { ariaLabel: 'Main Navigation', labels: { navigation: 'Navegación' } });
 			fixture.detectChanges();
 			expect(component.ariaLabel()).toBe('Main Navigation');
 		});

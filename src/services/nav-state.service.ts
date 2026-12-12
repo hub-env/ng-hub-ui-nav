@@ -274,6 +274,11 @@ export class HubNavStateService {
 	// Dropdown management
 	// ──────────────────────────────────────────────
 
+	/** Whether any dropdown is open, at any depth. */
+	hasOpenDropdowns(): boolean {
+		return this._openDropdowns().size > 0;
+	}
+
 	/**
 	 * Checks whether a dropdown with the given item ID is open.
 	 *
@@ -841,15 +846,36 @@ export class HubNavStateService {
 			return true;
 		}
 
-		return !siblings.some((sibling) => {
-			if (sibling === item) {
-				return false;
-			}
+		const specificity = this.matchedRouteLength(item, activeRoute);
 
-			const siblingRoute = this.routeOf(sibling);
+		return !siblings.some((sibling) => sibling !== item && this.matchedRouteLength(sibling, activeRoute) > specificity);
+	}
 
-			return !!siblingRoute && siblingRoute.length > route.length && this.isItemOrDescendantActive(sibling, activeRoute);
-		});
+	/**
+	 * Length of the longest route inside an item's subtree that the active route matches.
+	 *
+	 * The tie-break between siblings has to compare what each one matched, not what each one
+	 * declares: `/settings` holding a child at `/invoices/series` matches `/invoices/series/1`
+	 * more specifically than a sibling at `/invoices` does, even though its own route is
+	 * unrelated and shorter. Comparing own routes alone left both lit and the wrong panel open.
+	 *
+	 * @param item - Root of the subtree to inspect.
+	 * @param activeRoute - Currently active route.
+	 * @returns The matched route length, or `0` when nothing in the subtree matched by route.
+	 */
+	private matchedRouteLength(item: HubNavItem, activeRoute: string): number {
+		const route = this.routeOf(item);
+		const own =
+			route &&
+			this.explicitMark(item) === null &&
+			this.isItemOrDescendantActive({ ...item, children: undefined }, activeRoute)
+				? route.length
+				: 0;
+
+		return (item.children ?? []).reduce(
+			(longest, child) => Math.max(longest, this.matchedRouteLength(child, activeRoute)),
+			own
+		);
 	}
 
 	/** An item's route as a single path, whichever shape it was declared in. */

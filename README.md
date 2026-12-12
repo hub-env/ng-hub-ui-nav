@@ -8,7 +8,7 @@
 A flexible, accessible, and highly customizable navigation component for Angular 21+. It supports horizontal menus, vertical sidebars, mobile collapse modes, stacked drill-down panels, projected start/end slots, and scroll-spy integration.
 
 > [!IMPORTANT]
-> Version `22.20.0` targets Angular 22 and follows the signal-first architecture used across `ng-hub-ui`.
+> Version `22.21.0` targets Angular 22 and follows the signal-first architecture used across `ng-hub-ui`.
 
 ## Documentation and Live Examples
 
@@ -269,7 +269,7 @@ interface HubNavConfig {
 
 `panelCloseOnReclick` (default `true`) closes a panel when its entry is pressed again. Set it to `false` when the panel is part of the page and should stay put; Escape inside the panel still closes it.
 
-`labels` overrides the built-in accessible strings (`toggleNavigation`, `closeNavigation`, `collapseNavigation`, `expandNavigation`, `goBack`, `closePanel`, `toggleSection`, `scrollToActive` — the last two support a `{label}` placeholder) per instance. Without an override, each label resolves from the shared `HUBUI.NAV.*` dictionary keys (`provideHubTranslationAdapter()` in `ng-hub-ui-utils`) and finally falls back to English.
+`labels` overrides the built-in accessible strings (`toggleNavigation`, `closeNavigation`, `collapseNavigation`, `expandNavigation`, `goBack`, `closePanel`, `toggleSection`, `scrollToActive`, `navigation`, `panelNavigation` — `toggleSection`, `scrollToActive` and `panelNavigation` support a `{label}` placeholder) per instance. Without an override, each label resolves from the shared `HUBUI.NAV.*` dictionary keys (`provideHubTranslationAdapter()` in `ng-hub-ui-utils`) and finally falls back to English. `navigation` (default `'Navigation'`) names the `<nav>` landmark unless `ariaLabel` is set to something else; `panelNavigation` (default `'{label} navigation'`) names each side panel.
 
 ### `HubNavItem`
 

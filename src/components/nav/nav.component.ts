@@ -23,6 +23,7 @@ import { Subscription, filter } from 'rxjs';
 import { resolveHubAccent } from 'ng-hub-ui-utils';
 import { HubNavItem } from '../../models/nav-item.model';
 import { HubNavConfig } from '../../models/nav-config.model';
+import { HUB_NAV_DEFAULT_LABELS } from '../../models/nav-labels.model';
 import { HubNavPanelEvent } from '../../models/nav-events.model';
 import { HubNavItemListComponent } from '../nav-item-list/nav-item-list.component';
 import { HubNavConfigService } from '../../services/nav-config.service';
@@ -474,7 +475,13 @@ export class HubNavComponent implements OnInit, OnDestroy {
 	}
 
 	/** ARIA label for the nav element. */
-	readonly ariaLabel = computed(() => this.resolvedConfig().ariaLabel);
+	readonly ariaLabel = computed(() => {
+		const configured = this.resolvedConfig().ariaLabel;
+
+		// `ariaLabel` always carries the English default, so only a different value is an explicit choice;
+		// otherwise the label goes through `labels` and the shared dictionary like every other string.
+		return configured === HUB_NAV_DEFAULT_LABELS.navigation ? this.state.labels().navigation : configured;
+	});
 
 	/** Whether the viewport is below the collapse breakpoint. */
 	readonly isCollapsed = computed(() => this.state.collapsed());

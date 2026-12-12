@@ -106,7 +106,12 @@ export class HubNavPanelComponent {
 	readonly currentLabel = computed(() => this.panel().parentItem.label);
 
 	/** Accessible label for the panel navigation landmark. */
-	readonly ariaLabel = computed(() => `${this.panel().parentItem.label} navigation`);
+	readonly ariaLabel = computed(() =>
+		(this.state?.labels().panelNavigation ?? HUB_NAV_DEFAULT_LABELS.panelNavigation).replace(
+			'{label}',
+			this.panel().parentItem.label
+		)
+	);
 
 	/**
 	 * Handles keyboard events for panel navigation.

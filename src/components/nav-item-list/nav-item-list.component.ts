@@ -815,6 +815,11 @@ export class HubNavItemListComponent implements OnInit, OnDestroy {
 				break;
 
 			case 'Escape':
+				// Inside a side panel with nothing left to collapse, the key is the panel's: letting it
+				// bubble is what closes the panel when focus sits on a link rather than on the panel itself.
+				if (!this.state.hasOpenDropdowns() && this.el.nativeElement.closest('.hub-nav-panel')) {
+					return;
+				}
 				event.preventDefault();
 				event.stopPropagation();
 				this.state.closeAllDropdowns();

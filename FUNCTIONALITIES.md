@@ -52,9 +52,11 @@ The public surface is one root component, `hub-nav`, the child components it ren
 |                       | `aria-current="location"` for a mark the route did not give               |       ❌        |
 | **Router**            | `routerLink` with `route`, `queryParams` and `fragment`                   |       ✅        |
 |                       | Active on the item's own route and on anything below it                   |       ✅        |
+|                       | The section holding the longer nested route wins the mark                 |       ❌        |
 |                       | Strict matching (`routerLinkActiveOptions: { exact: true }`)              |       ✅        |
 |                       | Travelling active mark (`activeIndicator`)                                |       ✅        |
 |                       | Out-of-view pill pointing to the active entry (`outOfViewHint`)           |       ✅        |
+|                       | The pill docks above entries pinned with `position: sticky`               |       ❌        |
 |                       | Following replaced URLs (`followReplacedUrls`, boolean or debounce in ms) |       ✅        |
 |                       | Opening dropdowns and panels from the route (`autoOpenFromRoute`)         |       ❌        |
 |                       | One open section at a time when roots expand differently                  |       ❌        |
@@ -102,7 +104,8 @@ The public surface is one root component, `hub-nav`, the child components it ren
 | **Per instance** | `config` input merged over the global defaults                |       ✅        |
 | **Global**       | `HUB_NAV_CONFIG` injection token                              |       ❌        |
 |                  | `HubNavConfigService` (`getConfig`, `updateConfig`, defaults) |       ❌        |
-| **Labels**       | Per-instance overrides (`config.labels`)                      |       ❌        |
+| **Labels**       | Per-instance overrides (`config.labels`)                      |       ✅        |
+|                  | `navigation` / `panelNavigation` name the `<nav>` and panels  |       ✅        |
 |                  | Shared `HUBUI.NAV.*` dictionary keys via `ng-hub-ui-utils`    |       ❌        |
 |                  | English fallbacks (`HUB_NAV_DEFAULT_LABELS`)                  |       ✅        |
 

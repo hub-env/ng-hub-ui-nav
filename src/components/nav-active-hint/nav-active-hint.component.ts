@@ -208,11 +208,44 @@ export class HubNavActiveHintComponent {
 
 		// The container and this element share their positioned parent (the primary column or the
 		// horizontal top row), so its offsets are this element's coordinates, untouched by page scroll.
+		const side = this.side();
+		const reserved = side && !this.horizontal() ? this.pinnedExtent(container, side) : 0;
+
 		this.box.set({
-			top: container.offsetTop,
+			top: container.offsetTop + (side === 'before' ? reserved : 0),
 			left: container.offsetLeft,
 			width: container.offsetWidth,
-			height: container.offsetHeight
+			height: container.offsetHeight - reserved
 		});
+	}
+
+	/**
+	 * Height the container's own sticky entries take along the edge the pill docks on.
+	 *
+	 * An entry pinned to the foot of the list with `position: sticky` stays in view while the rest
+	 * scrolls, so a pill docked on the raw edge of the container would sit on top of it and swallow its
+	 * clicks. The pill is docked above (or below, for a pinned head) what is pinned instead.
+	 *
+	 * shortcut: vertical lists only, entries pinned with `position: sticky` on a direct child; extend
+	 * to the inline axis if a horizontal bar ever pins entries.
+	 */
+	private pinnedExtent(container: HTMLElement, side: HubNavActiveHintSide): number {
+		const box = container.getBoundingClientRect();
+		const edge = side === 'after' ? 'bottom' : 'top';
+		let extent = 0;
+
+		for (const child of Array.from(container.children) as HTMLElement[]) {
+			const style = getComputedStyle(child);
+			if (style.position !== 'sticky' || style[edge] === 'auto') {
+				continue;
+			}
+			const rect = child.getBoundingClientRect();
+			if (rect.bottom <= box.top || rect.top >= box.bottom) {
+				continue;
+			}
+			extent = Math.max(extent, side === 'after' ? box.bottom - rect.top : rect.bottom - box.top);
+		}
+
+		return extent;
 	}
 }
