@@ -133,7 +133,9 @@
 	--hub-nav-badge-padding-x: 0.5em;
 	--hub-nav-badge-padding-y: 0.25em;
 	--hub-nav-badge-bg: var(--hub-sys-color-danger, #dc3545);
-	--hub-nav-badge-color: var(--hub-ref-color-white, #fff);
+	// Black or white, whichever reads on the badge fill (the ds `-on` formula), so a
+	// lighter danger on a dark theme does not end up with white text at 2.4:1.
+	--hub-nav-badge-color: oklch(from var(--hub-nav-badge-bg) clamp(0, (0.62 - l) * 1000, 1) 0 h);
 	--hub-nav-badge-border-radius: var(--hub-ref-radius-pill, 50rem);
 
 	// ── Toggler (hamburger) ──

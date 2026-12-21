@@ -128,7 +128,7 @@ The active indicator bar (`--hub-nav-item-active-indicator-*`) renders only on h
 | `--hub-nav-badge-padding-x`     | `0.5em`                                |
 | `--hub-nav-badge-padding-y`     | `0.25em`                               |
 | `--hub-nav-badge-bg`            | `var(--hub-sys-color-danger, #dc3545)` |
-| `--hub-nav-badge-color`         | `var(--hub-ref-color-white, #fff)`     |
+| `--hub-nav-badge-color`         | `oklch(from var(--hub-nav-badge-bg) clamp(0, (0.62 - l) * 1000, 1) 0 h)`     |
 | `--hub-nav-badge-border-radius` | `var(--hub-ref-radius-pill, 50rem)`    |
 | `--hub-nav-icon-size`           | `var(--hub-ref-icon-size, 1em)`        |
 | `--hub-nav-icon-gap`            | `var(--hub-ref-space-2, 0.5rem)`       |

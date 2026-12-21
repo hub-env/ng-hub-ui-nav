@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [22.22.1] - 2026-12-21
+
+### Fixed
+
+- **Item badges read on dark themes.** `--hub-nav-badge-color` was a fixed white, about 2.5:1 on the lighter danger of the dark themes. It is now black or white, whichever reads on `--hub-nav-badge-bg` (the `-on` formula of `ng-hub-ui-ds`); light themes keep white text.
+
 ## [22.22.0] - 2026-12-21
 
 ### Added
