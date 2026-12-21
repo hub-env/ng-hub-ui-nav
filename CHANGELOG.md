@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [22.22.0] - 2026-12-21
+
+### Added
+
+- **The out-of-view pill also works inside the drill-down panels.** With `config.outOfViewHint` set, every open side panel, vertical or in the horizontal panel row, docks its own pill on the edge of its scrolling body while that panel's active entry is out of view. The pill names the entry in that panel, scrolls the panel (and only the panel) to centre it on click, follows `'hover'` and `'always'` the same way as the root list's pill, and stays off with `'off'`. It also stops above or below entries pinned with `position: sticky` in the panel's list. The mobile offcanvas keeps its single accordion list and is not tracked.
+
+### Changed
+
+- **The out-of-view pill reads on every theme.** It takes a light tint of the nav's accent colour, with a matching border and a stronger shadow, instead of the rail toggle's surface, which on several themes was the same colour as the list behind it. The list also fades into the surface under the pill, so no row's text shows through around it. Two new variables tune that fade: `--hub-nav-active-hint-fade-color` (side panels set it to their own background) and `--hub-nav-active-hint-fade-size`.
+
 ## [22.21.0] - 2026-12-12
 
 ### Fixed

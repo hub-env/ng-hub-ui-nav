@@ -194,12 +194,18 @@
 	--hub-nav-rail-toggle-transition: var(--hub-sys-transition-fast, all 0.15s ease-in-out);
 
 	// ── Out-of-view pill (config.outOfViewHint) ──
-	// Same surface as the rail toggle by default, so both floating controls read as one family.
+	// Same shape as the rail toggle, tinted with the accent so it reads apart from the list behind it.
 	--hub-nav-active-hint-color: var(--hub-nav-rail-toggle-color, #212529);
 	--hub-nav-active-hint-hover-color: var(--hub-nav-item-hover-color, #0d6efd);
-	--hub-nav-active-hint-bg: var(--hub-nav-rail-toggle-bg, #fff);
-	--hub-nav-active-hint-border-color: var(--hub-nav-rail-toggle-border-color, #dee2e6);
-	--hub-nav-active-hint-shadow: var(--hub-sys-shadow-sm, 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075));
+	// Tinted with the accent so the pill stands apart from the list on every theme, even where the
+	// rail toggle's surface is the same colour as the list behind it.
+	--hub-nav-active-hint-bg: color-mix(in oklch, var(--hub-nav-accent, #0d6efd) 12%, var(--hub-nav-rail-toggle-bg, #fff));
+	--hub-nav-active-hint-border-color: color-mix(
+		in oklch,
+		var(--hub-nav-accent, #0d6efd) 45%,
+		var(--hub-nav-rail-toggle-border-color, #dee2e6)
+	);
+	--hub-nav-active-hint-shadow: var(--hub-sys-shadow, 0 0.5rem 1rem rgba(0, 0, 0, 0.15));
 	--hub-nav-active-hint-font-size: 0.8125rem;
 	--hub-nav-active-hint-padding: 0.25rem 0.625rem;
 	// Space between the arrow, the glyph and the name.
@@ -214,6 +220,11 @@
 	// Gap between the pill and the edge of the list it is docked to.
 	--hub-nav-active-hint-inset: 0.5rem;
 	--hub-nav-active-hint-zindex: 2;
+	// The list fades into this colour under the pill, so the pill never sits on top of a row's text.
+	// It matches the surface behind the list; a side panel sets its own.
+	--hub-nav-active-hint-fade-color: var(--hub-nav-bg, #fff);
+	// How far the fade reaches into the list, measured from the edge the pill is docked to.
+	--hub-nav-active-hint-fade-size: 3.5rem;
 	--hub-nav-active-hint-transition: var(--hub-sys-transition-fast, all 0.15s ease-in-out);
 
 	// ── Panel mode (stacked side panels) ──

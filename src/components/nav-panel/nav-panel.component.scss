@@ -160,6 +160,24 @@
 	margin-inline: auto;
 }
 
+/*
+ * Out-of-view pill, hover mode: hidden until the pointer or focus is inside the panel, the
+ * same rule the root list's pill follows in the nav.
+ */
+hub-nav-active-hint {
+	--hub-nav-active-hint-fade-color: var(--hub-nav-panel-bg);
+}
+
+hub-nav-active-hint.hub-nav-active-hint--hover {
+	opacity: 0;
+	visibility: hidden;
+}
+
+:host(:is(:hover, :focus-within)) > hub-nav-active-hint {
+	opacity: 1;
+	visibility: visible;
+}
+
 /* Slide-in animation */
 :host {
 	animation: hubNavPanelEnter 300ms ease forwards;

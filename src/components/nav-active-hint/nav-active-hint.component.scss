@@ -3,6 +3,8 @@
 :host {
 	position: absolute;
 	z-index: var(--hub-nav-active-hint-zindex, 2);
+	// Own stacking context, so the fade below (z-index -1) stays above the list and under the pill.
+	isolation: isolate;
 	display: flex;
 	justify-content: center;
 	box-sizing: border-box;
@@ -99,6 +101,52 @@
 
 :host(.hub-nav-active-hint--horizontal.hub-nav-active-hint--after) .hub-nav-active-hint__arrow {
 	transform: rotate(180deg);
+}
+
+// The fade under the pill: the list dissolves into the surface along the docked edge, so the pill
+// reads on any theme even when its own background matches the list's.
+:host::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset-inline: 0;
+	block-size: var(--hub-nav-active-hint-fade-size, 3.5rem);
+	pointer-events: none;
+}
+
+:host(.hub-nav-active-hint--before)::before {
+	inset-block-start: 0;
+	background: linear-gradient(to bottom, var(--hub-nav-active-hint-fade-color, #fff) 40%, transparent);
+}
+
+:host(.hub-nav-active-hint--after)::before {
+	inset-block-end: 0;
+	background: linear-gradient(to top, var(--hub-nav-active-hint-fade-color, #fff) 40%, transparent);
+}
+
+:host(.hub-nav-active-hint--horizontal)::before {
+	inset-block: 0;
+	inset-inline: auto;
+	block-size: auto;
+	inline-size: var(--hub-nav-active-hint-fade-size, 3.5rem);
+}
+
+:host(.hub-nav-active-hint--horizontal.hub-nav-active-hint--before)::before {
+	inset-inline-start: 0;
+	background: linear-gradient(to right, var(--hub-nav-active-hint-fade-color, #fff) 40%, transparent);
+}
+
+:host(.hub-nav-active-hint--horizontal.hub-nav-active-hint--after)::before {
+	inset-inline-end: 0;
+	background: linear-gradient(to left, var(--hub-nav-active-hint-fade-color, #fff) 40%, transparent);
+}
+
+:host-context([dir='rtl']):host(.hub-nav-active-hint--horizontal.hub-nav-active-hint--before)::before {
+	background: linear-gradient(to left, var(--hub-nav-active-hint-fade-color, #fff) 40%, transparent);
+}
+
+:host-context([dir='rtl']):host(.hub-nav-active-hint--horizontal.hub-nav-active-hint--after)::before {
+	background: linear-gradient(to right, var(--hub-nav-active-hint-fade-color, #fff) 40%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

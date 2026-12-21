@@ -8,7 +8,7 @@
 Componente de navegación flexible, accesible y altamente personalizable para Angular 21+. Soporta menús horizontales, sidebars verticales, modos responsive para móvil, paneles apilados con drill-down, slots `start` y `end`, y soporte de scroll-spy.
 
 > [!IMPORTANT]
-> La versión `22.21.0` está orientada a Angular 22 y sigue la arquitectura basada en signals del ecosistema `ng-hub-ui`.
+> La versión `22.22.0` está orientada a Angular 22 y sigue la arquitectura basada en signals del ecosistema `ng-hub-ui`.
 
 ## Documentación y ejemplos en vivo
 
@@ -139,8 +139,8 @@ export class ExampleComponent {
 <hub-nav [items]="items" [config]="{ orientation: 'vertical', verticalExpandMode: 'panel', panelCloseOnReclick: false }">
 	<ng-template hubNavPanelHeader let-item let-level="level">
 		@if (level === 1) {
-			<i [class]="item.icon"></i>
-			<strong>{{ item.label }}</strong>
+		<i [class]="item.icon"></i>
+		<strong>{{ item.label }}</strong>
 		}
 	</ng-template>
 </hub-nav>
@@ -265,7 +265,7 @@ interface HubNavConfig {
 
 `followReplacedUrls` (por defecto `true`) decide con cuánta avidez sigue la navegación una URL **reemplazada** en vez de apilada — que es lo que hace un scroll spy mientras la persona lee. `true` sigue cada aviso; un **número** sigue solo cuando los avisos llevan esos milisegundos en silencio, así la marca aterriza donde la lectura se detuvo en lugar de bajar por el menú; `false` no sigue nunca y marca solo donde se ha elegido ir. Los enlaces profundos no se ven afectados en ningún caso.
 
-`outOfViewHint` (por defecto `'off'`) muestra una píldora en el borde de la lista raíz mientras el elemento activo queda fuera de la vista, con su icono, su nombre y una flecha que apunta hacia él. Al pulsarla, la lista se desplaza hasta el elemento y le pasa el foco. Con `'always'` aparece siempre que el elemento esté fuera de la vista; con `'hover'`, solo mientras el puntero o el foco están dentro de la navegación. Funciona en la navegación de escritorio vertical y horizontal y en el rail, donde muestra solo el icono; los submenús y el panel móvil no se vigilan. Se estiliza con los tokens `--hub-nav-active-hint-*`.
+`outOfViewHint` (por defecto `'off'`) muestra una píldora en el borde de la lista raíz mientras el elemento activo queda fuera de la vista, con su icono, su nombre y una flecha que apunta hacia él. Al pulsarla, la lista se desplaza hasta el elemento y le pasa el foco. Con `'always'` aparece siempre que el elemento esté fuera de la vista; con `'hover'`, solo mientras el puntero o el foco están dentro de la navegación. Funciona en la navegación de escritorio vertical y horizontal y en el rail, donde muestra solo el icono; cada panel lateral abierto tiene su propia píldora para su lista con desplazamiento, con el nombre del elemento activo de ese panel; los submenús y el panel móvil no se vigilan. Se estiliza con los tokens `--hub-nav-active-hint-*`.
 
 `panelCloseOnReclick` (por defecto `true`) cierra un panel cuando se vuelve a pulsar su entrada. Con `false` el panel se queda abierto, para las secciones en las que forma parte de la página; Escape dentro del panel sigue cerrándolo.
 

@@ -26,7 +26,7 @@
 	</div>
 }
 
-<div class="hub-nav-panel__body">
+<div #body class="hub-nav-panel__body">
 	<hub-nav-item-list
 		[items]="panel().items"
 		[depth]="0"
@@ -39,3 +39,13 @@
 		(panelOpen)="onPanelOpen($event)"
 	/>
 </div>
+
+@if (outOfViewHint() !== 'off') {
+	<hub-nav-active-hint
+		[container]="bodyElement()"
+		[items]="panel().items"
+		[url]="url()"
+		[mode]="outOfViewHint()"
+		[descend]="false"
+	/>
+}

@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, computed, input, output, TemplateRef } from '@angular/core';
 import { HubNavPanelHeaderContext } from '../../models/nav-template-context.model';
 import { HubNavItem } from '../../models/nav-item.model';
-import { HubNavDropdownRenderMode, HubNavSidebarSide } from '../../models/nav-config.model';
+import { HubNavDropdownRenderMode, HubNavOutOfViewHint, HubNavSidebarSide } from '../../models/nav-config.model';
 import { HubNavPanelState } from '../../models/nav-panel-state.model';
 import { HubNavPanelComponent } from '../nav-panel/nav-panel.component';
 
@@ -70,6 +70,12 @@ export class HubNavPanelContainerComponent {
 	 * item is already visible in the top row.
 	 */
 	readonly hideFirstPanelHeader = input<boolean>(false);
+
+	/** When each panel's out-of-view pill is shown; forwarded to every panel. */
+	readonly outOfViewHint = input<HubNavOutOfViewHint>('off');
+
+	/** Router URL the panels' pills resolve their active entry against. */
+	readonly url = input<string>('');
 
 	/** Emitted when a panel close button is clicked. Carries the panel ID. */
 	readonly panelClose = output<string>();

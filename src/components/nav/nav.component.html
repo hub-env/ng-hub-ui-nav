@@ -64,6 +64,8 @@
 					[sidebarSide]="sidebarSide()"
 					[panelWidth]="panelWidth()"
 					[hideFirstPanelHeader]="true"
+					[outOfViewHint]="outOfViewHint()"
+					[url]="currentUrl()"
 					[itemTemplate]="resolvedItemTemplate()"
 					[dropdownRenderMode]="dropdownRenderMode()"
 					[overlayOwnerClass]="overlayOwnerClass"
@@ -111,6 +113,7 @@
 						[items]="items()"
 						[url]="currentUrl()"
 						[mode]="outOfViewHint()"
+						[descend]="rootHintDescends()"
 					/>
 				}
 
@@ -129,6 +132,8 @@
 					[sidebarSide]="sidebarSide()"
 					[panelWidth]="panelWidth()"
 					[hideFirstPanelHeader]="true"
+					[outOfViewHint]="outOfViewHint()"
+					[url]="currentUrl()"
 					[itemTemplate]="resolvedItemTemplate()"
 					[dropdownRenderMode]="dropdownRenderMode()"
 					[overlayOwnerClass]="overlayOwnerClass"

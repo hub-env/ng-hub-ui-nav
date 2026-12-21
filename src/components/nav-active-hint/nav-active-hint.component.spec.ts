@@ -1,9 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { HubNavActiveHintComponent } from './nav-active-hint.component';
 import { HubNavComponent } from '../nav/nav.component';
 import { HubNavStateService } from '../../services/nav-state.service';
+import { HubNavPanelComponent } from '../nav-panel/nav-panel.component';
+import { HubNavPanelState } from '../../models/nav-panel-state.model';
 import { HubNavItem } from '../../models/nav-item.model';
 import { HubNavConfig } from '../../models/nav-config.model';
 
@@ -197,5 +200,199 @@ describe('HubNavComponent outOfViewHint', () => {
 		fixture.detectChanges();
 
 		expect(pills()[0].classList).toContain('hub-nav-active-hint--hover');
+	});
+
+	it.each([
+		['panel', false],
+		['accordion', true]
+	] as const)('in %s mode the root pill descends: %s', (verticalExpandMode, descends) => {
+		fixture.componentInstance.config.set({
+			orientation: 'vertical',
+			collapseBreakpoint: 0,
+			outOfViewHint: 'always',
+			verticalExpandMode
+		});
+		fixture.detectChanges();
+
+		const hint = fixture.debugElement.query(By.directive(HubNavActiveHintComponent));
+		expect(hint.componentInstance.descend()).toBe(descends);
+	});
+});
+
+/**
+ * The same pill inside a side panel, watching the panel's own scrolling body and naming the
+ * active entry among the panel's items.
+ */
+describe('HubNavPanelComponent outOfViewHint', () => {
+	let fixture: ComponentFixture<HubNavPanelComponent>;
+	let body: HTMLElement;
+	let row: HTMLElement;
+
+	const panel: HubNavPanelState = {
+		id: 'panel-1',
+		parentItem: { id: 'docs', label: 'Docs', type: 'dropdown' },
+		items: [
+			{ id: 'start', label: 'Getting started', type: 'link', route: '/docs/start' },
+			{
+				id: 'api',
+				label: 'API reference',
+				type: 'link',
+				route: '/docs/api',
+				children: [{ id: 'api-table', label: 'Table', type: 'link', route: '/docs/api/table' }]
+			}
+		],
+		history: [],
+		isDrillDown: false
+	};
+
+	function box(top: number, height: number): DOMRect {
+		return { top, bottom: top + height, left: 0, right: 100, width: 100, height, x: 0, y: top } as DOMRect;
+	}
+
+	/** Lets the scheduled animation frame run, which is when the pill measures. */
+	async function settle(): Promise<void> {
+		fixture.detectChanges();
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		fixture.detectChanges();
+	}
+
+	function pill(): HTMLElement | null {
+		return (fixture.nativeElement as HTMLElement).querySelector('hub-nav-active-hint');
+	}
+
+	function button(): HTMLButtonElement | null {
+		return (fixture.nativeElement as HTMLElement).querySelector('.hub-nav-active-hint__button');
+	}
+
+	/** Builds the panel and gives its body a 0-200px box with the active row at `top`. */
+	async function render(hint: 'off' | 'hover' | 'always', top: number, url = '/docs/api'): Promise<void> {
+		fixture = TestBed.createComponent(HubNavPanelComponent);
+		fixture.componentRef.setInput('panel', panel);
+		fixture.componentRef.setInput('url', url);
+		fixture.componentRef.setInput('outOfViewHint', hint);
+		fixture.detectChanges();
+
+		body = (fixture.nativeElement as HTMLElement).querySelector('.hub-nav-panel__body')!;
+		body.getBoundingClientRect = () => box(0, 200);
+		body.scrollBy = vi.fn();
+
+		row = document.createElement('hub-nav-item');
+		row.className = 'hub-nav-item hub-nav-item--active';
+		row.getBoundingClientRect = () => box(top, 40);
+		row.getClientRects = () => [box(top, 40)] as unknown as DOMRectList;
+		row.appendChild(document.createElement('a')).setAttribute('tabindex', '0');
+		body.appendChild(row);
+
+		await settle();
+	}
+
+	beforeEach(async () => {
+		await TestBed.configureTestingModule({
+			imports: [HubNavPanelComponent],
+			providers: [HubNavStateService, provideRouter([])]
+		}).compileComponents();
+
+		const state = TestBed.inject(HubNavStateService);
+		state.setConfig({ ...state.config(), orientation: 'vertical' });
+	});
+
+	it('shows the pill, named after the panel entry, while the active row is below the body', async () => {
+		await render('always', 400);
+
+		expect(button()).not.toBeNull();
+		expect(pill()?.classList).toContain('hub-nav-active-hint--after');
+		expect(button()?.getAttribute('aria-label')).toBe('Scroll to API reference');
+	});
+
+	it('docks before the body when the active row is above it', async () => {
+		await render('always', -300);
+
+		expect(pill()?.classList).toContain('hub-nav-active-hint--before');
+	});
+
+	it('shows nothing while the active row is in view', async () => {
+		await render('always', 80);
+
+		expect(button()).toBeNull();
+	});
+
+	it('renders no pill at all with the hint off', async () => {
+		await render('off', 400);
+
+		expect(pill()).toBeNull();
+	});
+
+	it('marks the pill for the hover mode', async () => {
+		await render('hover', 400);
+
+		expect(pill()?.classList).toContain('hub-nav-active-hint--hover');
+	});
+
+	it('keeps the pill on the panel row when the active entry lives in the next panel', async () => {
+		await render('always', 400, '/docs/api/table');
+
+		expect(button()?.getAttribute('aria-label')).toBe('Scroll to API reference');
+	});
+
+	it('scrolls the panel body, and only it, to centre the row', async () => {
+		await render('always', 400);
+
+		button()!.click();
+
+		expect(body.scrollBy).toHaveBeenCalledWith({ top: 320, behavior: 'smooth' });
+		expect(document.activeElement).toBe(row.querySelector('a'));
+	});
+});
+
+/** Every open side panel gets its own pill, vertical and horizontal alike. */
+describe('HubNavComponent outOfViewHint inside panels', () => {
+	@Component({
+		standalone: true,
+		imports: [HubNavComponent],
+		template: `<hub-nav [items]="items" [config]="config()" />`
+	})
+	class HostComponent {
+		readonly items: HubNavItem[] = [
+			{
+				id: 'docs',
+				label: 'Docs',
+				type: 'dropdown',
+				children: [{ id: 'start', label: 'Getting started', type: 'link', route: '/docs/start' }]
+			}
+		];
+		readonly config = signal<Partial<HubNavConfig>>({});
+	}
+
+	let fixture: ComponentFixture<HostComponent>;
+
+	function panelPills(): NodeListOf<Element> {
+		return (fixture.nativeElement as HTMLElement).querySelectorAll('hub-nav-panel hub-nav-active-hint');
+	}
+
+	async function open(config: Partial<HubNavConfig>): Promise<void> {
+		await TestBed.configureTestingModule({
+			imports: [HostComponent],
+			providers: [provideRouter([])]
+		}).compileComponents();
+
+		fixture = TestBed.createComponent(HostComponent);
+		fixture.componentInstance.config.set({ verticalExpandMode: 'panel', collapseBreakpoint: 0, ...config });
+		fixture.detectChanges();
+
+		const nav = fixture.debugElement.query(By.directive(HubNavComponent)).componentInstance as HubNavComponent;
+		nav.state.openPanel(fixture.componentInstance.items[0], fixture.componentInstance.items);
+		fixture.detectChanges();
+	}
+
+	it.each(['vertical', 'horizontal'] as const)('renders a pill in the open %s panel when asked', async (orientation) => {
+		await open({ orientation, outOfViewHint: 'always' });
+
+		expect(panelPills().length).toBe(1);
+	});
+
+	it('renders none in the panel by default', async () => {
+		await open({ orientation: 'vertical' });
+
+		expect(panelPills().length).toBe(0);
 	});
 });

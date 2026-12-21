@@ -8,9 +8,10 @@ import { HubNavStateService } from '../../services/nav-state.service';
 export type HubNavActiveHintSide = 'before' | 'after';
 
 /**
- * Pill docked to the edge of the root list's scroll container while the active item
- * sits outside it, pointing the way back. Activating it scrolls the container — and only
- * the container — until the item is centred, then hands focus to the item itself.
+ * Pill docked to the edge of a list's scroll container (the root list, or the body of a
+ * side panel) while the active item sits outside it, pointing the way back. Activating it
+ * scrolls the container — and only the container — until the item is centred, then hands focus
+ * to the item itself.
  *
  * Nothing is tracked per frame. The verdict is recomputed after a scroll of the
  * container, a resize of it, or a class change under it (the active mark moving, a
@@ -61,11 +62,18 @@ export type HubNavActiveHintSide = 'before' | 'after';
 	styleUrl: './nav-active-hint.component.scss'
 })
 export class HubNavActiveHintComponent {
-	/** Element that scrolls the root items. Null while the nav renders no root list. */
+	/** Element that scrolls the items. Null while the nav renders no list to watch. */
 	readonly container = input<HTMLElement | null>(null);
 
-	/** Root items, used to name the active entry inside the pill. */
+	/** Items of the watched list, used to name the active entry inside the pill. */
 	readonly items = input<HubNavItem[]>([]);
+
+	/**
+	 * Whether the pill names the deepest active entry under the list (the default, for a root list
+	 * whose sections open in place). A side panel turns it off: what lies under one of its rows opens in
+	 * the next panel, so the row itself is the entry the pill points at.
+	 */
+	readonly descend = input<boolean>(true);
 
 	/** Router URL the active state is resolved against. */
 	readonly url = input<string>('');
@@ -105,7 +113,7 @@ export class HubNavActiveHintComponent {
 				break;
 			}
 			found = hit;
-			level = hit.children ?? [];
+			level = this.descend() ? (hit.children ?? []) : [];
 		}
 
 		return found;
@@ -224,17 +232,22 @@ export class HubNavActiveHintComponent {
 	 *
 	 * An entry pinned to the foot of the list with `position: sticky` stays in view while the rest
 	 * scrolls, so a pill docked on the raw edge of the container would sit on top of it and swallow its
-	 * clicks. The pill is docked above (or below, for a pinned head) what is pinned instead.
+	 * clicks. The pill is docked above (or below, for a pinned head) what is pinned instead. A side
+	 * panel scrolls its body, which holds the item list, so the list's own rows count as well.
 	 *
-	 * shortcut: vertical lists only, entries pinned with `position: sticky` on a direct child; extend
-	 * to the inline axis if a horizontal bar ever pins entries.
+	 * shortcut: vertical lists only, entries pinned with `position: sticky` on a direct child of the
+	 * container or of the item list it holds; extend to the inline axis if a horizontal bar ever pins
+	 * entries.
 	 */
 	private pinnedExtent(container: HTMLElement, side: HubNavActiveHintSide): number {
 		const box = container.getBoundingClientRect();
 		const edge = side === 'after' ? 'bottom' : 'top';
 		let extent = 0;
 
-		for (const child of Array.from(container.children) as HTMLElement[]) {
+		const list = container.querySelector(':scope > hub-nav-item-list');
+		const rows = [...Array.from(container.children), ...Array.from(list?.children ?? [])] as HTMLElement[];
+
+		for (const child of rows) {
 			const style = getComputedStyle(child);
 			if (style.position !== 'sticky' || style[edge] === 'auto') {
 				continue;

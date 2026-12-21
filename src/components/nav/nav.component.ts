@@ -257,6 +257,13 @@ export class HubNavComponent implements OnInit, OnDestroy {
 	/** When the out-of-view pill of the active item is shown. */
 	readonly outOfViewHint = computed(() => this.resolvedConfig().outOfViewHint ?? 'off');
 
+	/**
+	 * Whether the root pill of the vertical layout names the deepest active entry. In panel mode
+	 * the children live in a panel with its own pill, so the root one names the root row it
+	 * points at instead of an entry the root list does not show.
+	 */
+	readonly rootHintDescends = computed(() => this.resolvedConfig().verticalExpandMode !== 'panel');
+
 	/** Reactive router URL used to synchronize route-driven nav state. */
 	protected readonly currentUrl = signal(this.router.url);
 

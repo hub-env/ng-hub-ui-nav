@@ -10,6 +10,8 @@
 		[overlayOrientationClass]="overlayOrientationClass()"
 		[showHeader]="shouldShowHeader(index, panel)"
 		[isLast]="index === panels().length - 1"
+		[outOfViewHint]="outOfViewHint()"
+		[url]="url()"
 		(closePanel)="panelClose.emit($event)"
 		(backClick)="panelBack.emit($event)"
 		(itemClick)="itemClick.emit($event)"

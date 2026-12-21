@@ -1,17 +1,29 @@
-import { Component, ChangeDetectionStrategy, input, output, computed, TemplateRef, ElementRef, inject } from '@angular/core';
+import {
+	Component,
+	ChangeDetectionStrategy,
+	input,
+	output,
+	computed,
+	TemplateRef,
+	ElementRef,
+	inject,
+	viewChild
+} from '@angular/core';
 import { HubNavStateService } from '../../services/nav-state.service';
 import { HUB_NAV_DEFAULT_LABELS } from '../../models/nav-labels.model';
-import { HubNavDropdownRenderMode } from '../../models/nav-config.model';
+import { HubNavDropdownRenderMode, HubNavOutOfViewHint } from '../../models/nav-config.model';
 import { HubNavItem } from '../../models/nav-item.model';
 import { HubNavPanelState } from '../../models/nav-panel-state.model';
 import { HubNavPanelHeaderContext } from '../../models/nav-template-context.model';
 import { NgTemplateOutlet } from '@angular/common';
 import { HubNavItemListComponent } from '../nav-item-list/nav-item-list.component';
+import { HubNavActiveHintComponent } from '../nav-active-hint/nav-active-hint.component';
 
 /**
  * Renders a single side panel in the stacked panel navigation.
  * Contains a header with the parent item's label (plus back/close buttons)
- * and a body with a `hub-nav-item-list` for the panel's items.
+ * and a body with a `hub-nav-item-list` for the panel's items. With `outOfViewHint` on, the
+ * body also gets its own out-of-view pill while the panel's active entry is scrolled out of it.
  *
  * Includes keyboard navigation:
  * - **Escape**: closes the panel and returns focus to the parent trigger.
@@ -22,7 +34,7 @@ import { HubNavItemListComponent } from '../nav-item-list/nav-item-list.componen
 @Component({
 	selector: 'hub-nav-panel',
 	standalone: true,
-	imports: [HubNavItemListComponent, NgTemplateOutlet],
+	imports: [HubNavItemListComponent, HubNavActiveHintComponent, NgTemplateOutlet],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: {
 		class: 'hub-nav-panel',
@@ -72,6 +84,12 @@ export class HubNavPanelComponent {
 	 */
 	readonly showHeader = input<boolean>(true);
 
+	/** When the out-of-view pill of the panel's active entry is shown; `'off'` renders none. */
+	readonly outOfViewHint = input<HubNavOutOfViewHint>('off');
+
+	/** Router URL the pill resolves the panel's active entry against. */
+	readonly url = input<string>('');
+
 	/** Emitted when the panel close button is clicked. Carries the panel ID. */
 	readonly closePanel = output<string>();
 
@@ -86,6 +104,12 @@ export class HubNavPanelComponent {
 
 	/** Emitted when an item with panel expand mode is clicked (needs a new panel). */
 	readonly panelOpen = output<HubNavItem>();
+
+	/** Scrolling body of the panel, the element the out-of-view pill watches. */
+	private readonly body = viewChild<ElementRef<HTMLElement>>('body');
+
+	/** Body element handed to the out-of-view pill. */
+	protected readonly bodyElement = computed(() => this.body()?.nativeElement ?? null);
 
 	/** Host element reference. */
 	private readonly el = inject(ElementRef<HTMLElement>);
