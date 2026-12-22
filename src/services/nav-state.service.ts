@@ -406,44 +406,87 @@ export class HubNavStateService {
 	// ──────────────────────────────────────────────
 
 	/**
-	 * Whether the open panels are exactly these parents, in this order, with no drill-down
-	 * and within the visible limit.
+	 * How many levels of this chain of parents the open panels already show, from the top.
 	 *
 	 * A route change that stays inside them can then keep the panels instead of rebuilding
 	 * them: a rebuilt panel gets a new id, the container tracks panels by id, and the panel
-	 * is mounted again with its entrance animation.
+	 * is mounted again with its entrance animation. A route that goes deeper only has to open
+	 * the levels past the answer.
+	 *
+	 * The chain is read through drill-downs too. Once it is deeper than the visible limit,
+	 * the last panel holds its earlier levels in `history`, and that is the very shape a
+	 * rebuild would produce. Refusing it made every route change under a drilled panel
+	 * remount it, so the panel flashed right after the click that opened it.
 	 *
 	 * @param parents - The items whose panels the current route calls for, outermost first.
+	 * @returns The number of levels shown, or 0 when the panels show anything else.
 	 */
-	holdsPanelChain(parents: HubNavItem[]): boolean {
+	heldPanelChainLength(parents: HubNavItem[]): number {
 		const stack = this._panelStack();
 		const effectiveMaxVisible = Math.max(1, this._config().panelMaxVisible - 1);
+		const chain = stack.flatMap((panel) => [...panel.history.map((entry) => entry.parentItem), panel.parentItem]);
 
-		return (
-			stack.length === parents.length &&
-			stack.length <= effectiveMaxVisible &&
-			stack.every(
-				(panel, index) => panel.parentItem.id === parents[index].id && !panel.isDrillDown && panel.history.length === 0
-			)
-		);
+		const holds =
+			chain.length > 0 &&
+			chain.length <= parents.length &&
+			stack.length === Math.min(chain.length, effectiveMaxVisible) &&
+			chain.every((item, index) => item.id === parents[index].id);
+
+		return holds ? chain.length : 0;
 	}
 
 	/**
-	 * Re-reads the children of the open panels in place, keeping each panel's id.
+	 * Steps the last panel back until the open chain is this one, when the route only moved
+	 * up inside levels that panel drilled into (from a library's examples back to its API).
+	 *
+	 * Going back in place keeps the panel's id, so it is not mounted again. Anything else,
+	 * a different branch or a level held by another panel, is left for a rebuild.
+	 *
+	 * @param parents - The items whose panels the current route calls for, outermost first.
+	 */
+	climbPanelChainTo(parents: HubNavItem[]): void {
+		const stack = this._panelStack();
+		const effectiveMaxVisible = Math.max(1, this._config().panelMaxVisible - 1);
+		const chain = stack.flatMap((panel) => [...panel.history.map((entry) => entry.parentItem), panel.parentItem]);
+
+		if (
+			parents.length === 0 ||
+			chain.length <= parents.length ||
+			stack.length !== Math.min(parents.length, effectiveMaxVisible) ||
+			!parents.every((parent, index) => chain[index].id === parent.id)
+		) {
+			return;
+		}
+
+		const last = stack[stack.length - 1];
+		for (let step = parents.length; step < chain.length; step++) {
+			this.navigateBackInPanel(last.id);
+		}
+	}
+
+	/**
+	 * Re-reads the open panels in place, history included, keeping each panel's id.
 	 *
 	 * The route-driven counterpart of {@link openPanel} for panels that are already open:
 	 * their parents may have been rebuilt with different children (an item added, a badge
-	 * changed), and the panel has to show them without being mounted again.
+	 * changed), and the panel has to show them without being mounted again. Levels are
+	 * matched in the same order {@link heldPanelChainLength} read them.
 	 *
-	 * @param parents - The same parents {@link holdsPanelChain} was asked about.
+	 * @param parents - The same parents {@link heldPanelChainLength} was asked about.
 	 */
 	refreshPanelItems(parents: HubNavItem[]): void {
+		let level = 0;
+		const next = (): HubNavItem => parents[level++];
+
 		this._panelStack.update((stack) =>
-			stack.map((panel, index) => ({
-				...panel,
-				parentItem: parents[index],
-				items: parents[index].children ?? []
-			}))
+			stack.map((panel) => {
+				const history = panel.history.map(() => {
+					const parentItem = next();
+					return { parentItem, items: parentItem.children ?? [] };
+				});
+				const parentItem = next();
+				return { ...panel, history, parentItem, items: parentItem.children ?? [] };
+			})
 		);
 	}
 

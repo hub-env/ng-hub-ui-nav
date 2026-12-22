@@ -187,6 +187,80 @@ describe('HubNavComponent panel mode opening from the route', () => {
 		expect(component.state.panelStack()[0].id).toBe(opened.id);
 	});
 
+	/**
+	 * A chain deeper than the visible limit lives in one drilled panel: the group's entries
+	 * in its history, the library's on show. A route change inside the library used to
+	 * rebuild that panel, so it flashed right after the click that opened it.
+	 */
+	it('keeps a drilled panel when the route moves inside the level it drilled into', async () => {
+		const grouped: HubNavItem[] = [
+			{ id: 'home', label: 'Home', type: 'link', route: '/en/' },
+			{ id: 'group', label: 'Group', type: 'dropdown', children: [libraryItems[1]] }
+		];
+		componentRef.setInput('items', grouped);
+		componentRef.setInput('autoOpenFromRoute', true);
+		componentRef.setInput('config', { orientation: 'vertical', verticalExpandMode: 'panel', panelMaxVisible: 2 });
+		fixture.detectChanges();
+		await goTo('/en/forms/overview');
+		const opened = component.state.panelStack()[0];
+
+		await goTo('/en/forms/api');
+
+		const panel = component.state.panelStack()[0];
+		expect(component.state.panelCount()).toBe(1);
+		expect(panel.id).toBe(opened.id);
+		expect(panel.isDrillDown).toBe(true);
+		expect(panel.history.map((entry) => entry.parentItem.id)).toEqual(['group']);
+		expect(panel.parentItem.id).toBe('forms');
+	});
+
+	/**
+	 * Three levels: a group, its library, the library's examples. Following the route only
+	 * two levels deep left the examples out of the chain it compared, so opening them
+	 * rebuilt the panel the reader was already in.
+	 */
+	it('keeps the panel when the route reaches a third level inside it', async () => {
+		const grouped: HubNavItem[] = [
+			{ id: 'home', label: 'Home', type: 'link', route: '/en/' },
+			{ id: 'group', label: 'Group', type: 'dropdown', children: [libraryItems[1]] }
+		];
+		componentRef.setInput('items', grouped);
+		componentRef.setInput('autoOpenFromRoute', true);
+		componentRef.setInput('config', { orientation: 'vertical', verticalExpandMode: 'panel', panelMaxVisible: 2 });
+		fixture.detectChanges();
+		await goTo('/en/forms/api');
+		const opened = component.state.panelStack()[0];
+
+		await goTo('/en/forms/examples');
+
+		const panel = component.state.panelStack()[0];
+		expect(component.state.panelCount()).toBe(1);
+		expect(panel.id).toBe(opened.id);
+		expect(panel.history.map((entry) => entry.parentItem.id)).toEqual(['group', 'forms']);
+		expect(panel.parentItem.id).toBe('forms-examples');
+	});
+
+	/** And back up: leaving the examples for a sibling tab steps the same panel back. */
+	it('steps the same panel back when the route climbs out of a drilled level', async () => {
+		const grouped: HubNavItem[] = [
+			{ id: 'home', label: 'Home', type: 'link', route: '/en/' },
+			{ id: 'group', label: 'Group', type: 'dropdown', children: [libraryItems[1]] }
+		];
+		componentRef.setInput('items', grouped);
+		componentRef.setInput('autoOpenFromRoute', true);
+		componentRef.setInput('config', { orientation: 'vertical', verticalExpandMode: 'panel', panelMaxVisible: 2 });
+		fixture.detectChanges();
+		await goTo('/en/forms/examples');
+		const opened = component.state.panelStack()[0];
+
+		await goTo('/en/forms/api');
+
+		const panel = component.state.panelStack()[0];
+		expect(panel.id).toBe(opened.id);
+		expect(panel.history.map((entry) => entry.parentItem.id)).toEqual(['group']);
+		expect(panel.parentItem.id).toBe('forms');
+	});
+
 	/** Kept, but not frozen: a list of entries that changed meanwhile still shows. */
 	it('shows a changed list of entries without mounting the panel again', async () => {
 		await arrange('/en/forms/overview');

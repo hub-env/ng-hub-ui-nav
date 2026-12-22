@@ -1,3 +1,8 @@
+<!--
+	A drill-down panel has replaced the one before it, so its way out is Back. A close button
+	there would drop the whole stack, the parent included, which reads as the menu forgetting
+	where the person was.
+-->
 @if (headerTemplate(); as template) {
 	<div class="hub-nav-panel__header hub-nav-panel__header--custom">
 		@if (panel().isDrillDown) {
@@ -6,7 +11,7 @@
 			</button>
 		}
 		<ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="headerContext()" />
-		@if (showHeader()) {
+		@if (showHeader() && !panel().isDrillDown) {
 			<button type="button" class="hub-nav-panel__close" [attr.aria-label]="closeLabel()" (click)="onCloseClick()">
 				<span aria-hidden="true">&times;</span>
 			</button>
@@ -20,9 +25,11 @@
 			</button>
 		}
 		<span class="hub-nav-panel__title">{{ currentLabel() }}</span>
-		<button type="button" class="hub-nav-panel__close" [attr.aria-label]="closeLabel()" (click)="onCloseClick()">
-			<span aria-hidden="true">&times;</span>
-		</button>
+		@if (!panel().isDrillDown) {
+			<button type="button" class="hub-nav-panel__close" [attr.aria-label]="closeLabel()" (click)="onCloseClick()">
+				<span aria-hidden="true">&times;</span>
+			</button>
+		}
 	</div>
 }
 

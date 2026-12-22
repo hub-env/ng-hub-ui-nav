@@ -8,7 +8,7 @@
 Componente de navegación flexible, accesible y altamente personalizable para Angular 21+. Soporta menús horizontales, sidebars verticales, modos responsive para móvil, paneles apilados con drill-down, slots `start` y `end`, y soporte de scroll-spy.
 
 > [!IMPORTANT]
-> La versión `22.22.1` está orientada a Angular 22 y sigue la arquitectura basada en signals del ecosistema `ng-hub-ui`.
+> La versión `22.23.0` está orientada a Angular 22 y sigue la arquitectura basada en signals del ecosistema `ng-hub-ui`.
 
 ## Documentación y ejemplos en vivo
 
@@ -342,7 +342,7 @@ en su ruta exacta:
 - `hubNavEnd`: proyecta contenido al final.
 - `hubNavItemTemplate`: sustituye el render por defecto del item.
 - `hubNavItemIcon`: dibuja el glifo de cada entrada que declara `icon`, sin tocar el resto del item. Contexto: la entrada como `$implicit` y `rail`.
-- `hubNavPanelHeader`: dibuja la cabecera de cada panel lateral de escritorio en lugar del título integrado, y también aparece en el primer panel. Contexto: la entrada dueña del panel como `$implicit`, `level` (1 para el panel de una entrada raíz) y `ancestors` (de la raíz hacia abajo). Los botones de volver y cerrar se mantienen; una cabecera que la plantilla deja vacía no ocupa espacio.
+- `hubNavPanelHeader`: dibuja la cabecera de cada panel lateral de escritorio en lugar del título integrado, y también aparece en el primer panel. Contexto: la entrada dueña del panel como `$implicit`, `level` (1 para el panel de una entrada raíz) y `ancestors` (de la raíz hacia abajo). Los botones integrados se mantienen: volver en un panel que ha sustituido al anterior y cerrar en uno que se muestra a su lado. Una cabecera que la plantilla deja vacía no ocupa espacio.
 - `hubNavScrollSpy`: detecta la sección visible en un contenedor con scroll. Acepta `enabled`, `offset`, `sectionSelector`, `nav`, `scrollContainer` y `clickSettleMs`; emite `activeSectionChange` y expone `scrollTo(sectionId, behavior?)`.
 - `hubNavScrollSpySection`: marca una sección como observable por el scroll spy.
 

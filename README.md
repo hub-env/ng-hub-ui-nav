@@ -8,7 +8,7 @@
 A flexible, accessible, and highly customizable navigation component for Angular 21+. It supports horizontal menus, vertical sidebars, mobile collapse modes, stacked drill-down panels, projected start/end slots, and scroll-spy integration.
 
 > [!IMPORTANT]
-> Version `22.22.1` targets Angular 22 and follows the signal-first architecture used across `ng-hub-ui`.
+> Version `22.23.0` targets Angular 22 and follows the signal-first architecture used across `ng-hub-ui`.
 
 ## Documentation and Live Examples
 
@@ -341,7 +341,7 @@ marked on its exact route:
 - `hubNavEnd`: projects content into the end slot.
 - `hubNavItemTemplate`: overrides item rendering.
 - `hubNavItemIcon`: draws the glyph of every entry that declares an `icon`, leaving the rest of the item alone. Context: the entry as `$implicit`, plus `rail`.
-- `hubNavPanelHeader`: draws the header of every desktop side panel, replacing the built-in title and showing on the first panel too. Context: the entry that owns the panel as `$implicit`, `level` (1 for a root entry's panel) and `ancestors` (root first). Back and close buttons stay; a header left empty takes no room.
+- `hubNavPanelHeader`: draws the header of every desktop side panel, replacing the built-in title and showing on the first panel too. Context: the entry that owns the panel as `$implicit`, `level` (1 for a root entry's panel) and `ancestors` (root first). The built-in buttons stay: Back on a panel that replaced its parent, Close on a panel shown beside it. A header left empty takes no room.
 - `hubNavScrollSpy`: tracks visible sections in a scroll container. Takes `enabled`, `offset`, `sectionSelector`, `nav`, `scrollContainer` and `clickSettleMs`; emits `activeSectionChange` and exposes `scrollTo(sectionId, behavior?)`.
 - `hubNavScrollSpySection`: marks a section as spy-trackable.
 

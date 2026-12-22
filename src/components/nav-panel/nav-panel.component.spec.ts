@@ -179,6 +179,13 @@ describe('HubNavPanelComponent', () => {
 		expect(fixture.nativeElement.classList.contains('hub-nav-panel--last')).toBe(true);
 	});
 
+	it('should offer only Back, not Close, in a drill-down panel', () => {
+		componentRef.setInput('panel', { ...mockPanel, isDrillDown: true });
+		fixture.detectChanges();
+		expect(fixture.nativeElement.querySelector('.hub-nav-panel__back')).not.toBeNull();
+		expect(fixture.nativeElement.querySelector('.hub-nav-panel__close')).toBeNull();
+	});
+
 	it('should use the configured back and close labels', () => {
 		const state = TestBed.inject(HubNavStateService);
 		state.setConfig({ ...state.config(), labels: { goBack: 'Volver', closePanel: 'Cerrar panel' } });
@@ -189,8 +196,11 @@ describe('HubNavPanelComponent', () => {
 		});
 		fixture.detectChanges();
 		const back = fixture.nativeElement.querySelector('.hub-nav-panel__back');
-		const close = fixture.nativeElement.querySelector('.hub-nav-panel__close');
 		expect(back.getAttribute('aria-label')).toBe('Volver');
+
+		componentRef.setInput('panel', mockPanel);
+		fixture.detectChanges();
+		const close = fixture.nativeElement.querySelector('.hub-nav-panel__close');
 		expect(close.getAttribute('aria-label')).toBe('Cerrar panel');
 	});
 

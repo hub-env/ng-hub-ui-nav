@@ -70,7 +70,10 @@
 // otherwise the surface it is supposed to be sliding is already there at both ends and
 // nothing appears to move. The text keeps its accent colour and weight: what travels is
 // the surface, not the emphasis.
-:host-context(.hub-nav-item-list--animated-indicator) .hub-nav-item__link--active {
+// The caret of a split row goes with it: left tinted on its own, it read as a second,
+// separate active control beside a label that had lost its tint.
+:host-context(.hub-nav-item-list--animated-indicator) .hub-nav-item__link--active,
+:host-context(.hub-nav-item-list--animated-indicator) .hub-nav-item__caret-button--active {
 	background-color: transparent;
 	box-shadow: none;
 }
@@ -130,8 +133,26 @@
 	}
 }
 
+// A split row is one entry to the eye, so it lights up as one: hovering either half tints
+// both. Tinting only the half under the pointer, or the caret alone while the group is
+// open, read as two separate controls glued together.
+// Active rows too: an open group on the active path has no tint of its own under the
+// moving mark, and its caret's plain hover rule was left to light up alone. `:host` lifts
+// this above that rule and above the mark's transparent override.
+:host .hub-nav-item__compound:hover:not(.hub-nav-item__compound--disabled) {
+	.hub-nav-item__link,
+	.hub-nav-item__caret-button {
+		background-color: var(--hub-nav-item-hover-bg, rgba(0, 0, 0, 0.04));
+	}
+
+	.hub-nav-item__link:not(.hub-nav-item__link--active),
+	.hub-nav-item__caret-button:not(.hub-nav-item__caret-button--active) {
+		color: var(--hub-nav-item-hover-color, #0d6efd);
+	}
+}
+
+// Open but not hovered: the caret keeps the accent, without a tint of its own.
 .hub-nav-item__caret-button--expanded:not(.hub-nav-item__caret-button--active) {
-	background-color: var(--hub-nav-item-hover-bg, rgba(0, 0, 0, 0.04));
 	color: var(--hub-nav-item-hover-color, #0d6efd);
 }
 
@@ -185,8 +206,12 @@
 	transform: rotate(180deg);
 }
 
-// Keep visual feedback for expanded sections even when caret is hidden (panel mode).
-:host(.hub-nav-item--expanded) .hub-nav-item__link:not(.hub-nav-item__link--active) {
+// An entry whose children open in a side panel stays marked, so the reader can tell which
+// entry the panel beside it belongs to. An entry whose children open in place under it
+// (the accordion and the mobile offcanvas, which the list flags `--inline-children`) needs
+// no mark: the open list is right there, and tinting it made a group that is not the
+// current page look selected.
+:host(.hub-nav-item--expanded:not(.hub-nav-item--inline-children)) .hub-nav-item__link:not(.hub-nav-item__link--active) {
 	background-color: var(--hub-nav-item-hover-bg, rgba(0, 0, 0, 0.04));
 	color: var(--hub-nav-item-hover-color, #0d6efd);
 	font-weight: var(--hub-nav-item-active-font-weight, 600);

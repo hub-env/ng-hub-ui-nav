@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+## [22.23.0] - 2026-12-22
+
+### Changed
+
+- **A drill-down panel shows Back only, without the close button.** When a panel replaces the one before it (`panelMaxVisible` reached), its header used to carry both Back and Close. Close dropped the whole stack, the parent panel included, so the person lost their place in the menu with one click. The close button now appears only on a panel that sits beside its parent; Escape still closes a drill-down panel as before.
+
+### Fixed
+
+- **A drilled panel no longer flashes when its route changes.** With `autoOpenFromRoute`, a route under a panel that had drilled down (the chain deeper than `panelMaxVisible` allows) rebuilt that panel with a new id, so it was mounted again right after the click that opened it, and again on every tab change inside it. The route is now followed through every level of the tree, not just two, and the open panels are matched to it through their drill-down history: a route inside them keeps them, one that goes deeper drills into the same panel, and one that climbs back steps it back.
+- **An open accordion group no longer draws the moving mark around itself.** With `activeIndicator` and groups opened in place (the mobile offcanvas, or `verticalExpandMode: 'accordion'`), every level parked its mark on its active entry, which for a group is the whole open block, so the current page sat inside one tinted box per level. The mark now stays on the entry that is actually current, and the ancestors keep only their accent text. The caret of an active split row also drops its tint under the moving mark, as its label already did, instead of showing up as a separate active control.
+- **A split row lights up as one.** An entry with its own route and a caret (the compound row) tinted only the half under the pointer on hover, and its caret alone while the group was open, so it read as two controls. Hovering either half now tints the whole row; an open group keeps the accent on its caret without a separate tint.
+- **An open accordion group is no longer marked as selected.** Every expanded entry took the hover tint and the active weight, meant to show which entry a side panel belongs to. In the accordion and the mobile offcanvas the children open under the entry itself, so an open group that was not the current page looked selected. The mark now applies only when the children open elsewhere (panel mode); the list flags inline groups with `hub-nav-item--inline-children`.
+
 ## [22.22.1] - 2026-12-21
 
 ### Fixed

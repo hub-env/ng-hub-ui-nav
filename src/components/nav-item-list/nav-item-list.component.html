@@ -27,6 +27,7 @@
 				[isExpanded]="isExpanded(item)"
 				[itemTemplate]="itemTemplate()"
 				[forceAccordionMode]="forceAccordionMode()"
+				[class.hub-nav-item--inline-children]="isAccordionMode()"
 				(clicked)="onItemClick($event)"
 				(toggleDropdown)="onDropdownToggle($event)"
 			/>

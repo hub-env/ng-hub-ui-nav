@@ -291,6 +291,14 @@ export class HubNavItemListComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		// An active group opened in place (the accordion) holds its children inside this
+		// wrapper, and the list below marks the entry that is actually current. Parking the
+		// mark here as well stacked one tinted box per level around the whole open group.
+		if (element.querySelector('hub-nav-item-list')) {
+			this.indicatorBox.set(null);
+			return;
+		}
+
 		const next = {
 			x: element.offsetLeft,
 			y: element.offsetTop,

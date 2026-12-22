@@ -877,9 +877,10 @@ export class HubNavComponent implements OnInit, OnDestroy {
 	 * The algorithm:
 	 * 1. Extract the path without fragment/query.
 	 * 2. Find the root item whose own route or descendants match the active URL.
-	 * 3. Open a panel for that root item (closes any existing panels first).
-	 * 4. If a child section with nested items also matches the active URL
-	 *    (e.g. the "Examples" dropdown), open a second panel for it.
+	 * 3. Walk down from it through every child with nested items that also matches
+	 *    (a library inside a family, then its "Examples" dropdown), at any depth.
+	 * 4. Keep the open panels if they already show that chain; otherwise reopen it,
+	 *    drilling down inside the last panel past `panelMaxVisible`.
 	 *
 	 * This matching strategy is resilient to localized prefixes such as
 	 * `/en/modal/overview` and `/es/modal/examples#modal-basic`.
@@ -903,30 +904,38 @@ export class HubNavComponent implements OnInit, OnDestroy {
 
 		this._lastSyncedPath = path;
 
-		const sectionItem = rootItem.children.find(
-			(child) => child.children?.length && this.state.isItemOrDescendantActive(child, url)
-		);
+		// Every level under the root that leads to the active route, outermost first: in a
+		// sidebar grouped into families that is family, library and the library's examples.
+		const wanted: HubNavItem[] = [rootItem];
+		for (let level: HubNavItem | undefined = rootItem; level;) {
+			level = level.children?.find((child) => child.children?.length && this.state.isItemOrDescendantActive(child, url));
+			if (level) {
+				wanted.push(level);
+			}
+		}
 
 		// Moving between entries of the panels already open keeps them. Rebuilding gave each
 		// panel a new id, the container tracks panels by id, and so every click inside a
 		// panel mounted it again: its entrance animation replayed and its items jumped. The
-		// contents are re-read in place, so a changed list of items still shows.
-		const wanted = sectionItem ? [rootItem, sectionItem] : [rootItem];
-		if (this.state.holdsPanelChain(wanted)) {
-			this.state.refreshPanelItems(wanted);
+		// contents are re-read in place, so a changed list of items still shows, and a route
+		// that goes deeper opens only the levels below, drilling inside the same panel.
+		this.state.climbPanelChainTo(wanted);
+		const held = this.state.heldPanelChainLength(wanted);
+		if (held > 0) {
+			this.state.refreshPanelItems(wanted.slice(0, held));
+			for (const parent of wanted.slice(held)) {
+				this.state.openPanel(parent, rootItems);
+			}
 			return;
 		}
 
 		// Anything else rebuilds from scratch, which also covers a visibility limit or an
-		// orientation that changed since the panels were opened.
+		// orientation that changed since the panels were opened. Passing rootItems keeps the
+		// root-level replacement scoped to true root items, so levels past `panelMaxVisible`
+		// drill down inside the last panel instead.
 		this.state.closeAllPanels();
-		this.state.openPanel(rootItem, rootItems);
-
-		if (sectionItem) {
-			// Keep root-level replacement logic scoped to true root items.
-			// Passing rootItems here preserves drill-down behavior when
-			// `panelMaxVisible` forces nested levels to replace the last panel.
-			this.state.openPanel(sectionItem, rootItems);
+		for (const parent of wanted) {
+			this.state.openPanel(parent, rootItems);
 		}
 	}
 
