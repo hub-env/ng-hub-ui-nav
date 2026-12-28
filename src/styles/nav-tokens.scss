@@ -3,8 +3,9 @@
 // References hub-sys / hub-ref tokens from the design system.
 // ──────────────────────────────────────────────────────
 
+// Zero specificity, so `hub-nav { --hub-…: … }` in the host application wins over these defaults.
 :root,
-:host {
+:where(:host) {
 	// ── Layout ──
 	--hub-nav-height: 3.5rem;
 	--hub-nav-padding-x: var(--hub-ref-space-3, 1rem);

@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`--hub-nav-*` variables set on `hub-nav` are applied.** The defaults of the component had more weight than a rule of the application written with the tag alone.
+
 ## [22.23.0] - 2026-12-22
 
 ### Changed
